@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+@theme {
+  --color-*: initial;
+  --color-cal: #ffffff;
+  --color-neblina: #f4f4f4;
+  --color-risco: #e3e3e3;
+  --color-cinza: #6b6b6b;
+  --color-tinta: #111111;
+  --color-carvao: #1a1a1a;
+  --color-fio: #333333;
+  --color-prata: #b8b8b8;
+  --color-limao: #c8f000;
+  --color-limao-claro: #f7fbdf;
+  --color-limao-fechado: #b4d900;
+  --color-oliva: #4d5b00;
+  --color-verde: #167a2b;
+  --color-erro: #b3261e;
+  --color-erro-fundo: #fdeceb;
+
+  --font-sans: var(--fonte-texto), system-ui, sans-serif;
+  --font-titulo: var(--fonte-titulo), "Arial Narrow", sans-serif;
+  --font-largo: var(--fonte-largo), "Arial Black", sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scrollbar-gutter: stable;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--color-cal);
+    color: var(--color-tinta);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  button,
+  summary,
+  label:has(input),
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  dialog {
+    color: inherit;
+    max-width: none;
+    max-height: none;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.6);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Letra dos títulos: estreita, inclinada e em caixa alta. */
+@utility titulo {
+  font-family: var(--font-titulo);
+  font-style: italic;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Letra larga e pesada, para menu, campanha e chamadas. */
+@utility largo {
+  font-family: var(--font-largo);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 125%;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* Etiqueta pequena em caixa alta. */
+@utility etiqueta {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+@utility largura {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.5vw, 3rem);
+}
+
+/* Largura das vitrines de produtos, mais estreita que a página. */
+@utility largura-vitrine {
+  width: 100%;
+  max-width: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 8.5vw, 7.25rem);
+}
+
+@utility botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--color-tinta);
+  background: var(--color-tinta);
+  color: var(--color-limao);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  transition:
+    background-color 120ms,
+    color 120ms;
+
+  &:hover:not(:disabled) {
+    background: var(--color-limao);
+    color: var(--color-tinta);
+  }
+
+  &:disabled {
+    border-color: var(--color-risco);
+    background: var(--color-risco);
+    color: var(--color-cinza);
+  }
+}
+
+@utility botao-linha {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.5rem 1.5rem;
+  border: 2px solid var(--color-tinta);
+  background: var(--color-cal);
+  color: var(--color-tinta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+  transition:
+    background-color 120ms,
+    color 120ms;
+
+  &:hover:not(:disabled) {
+    background: var(--color-tinta);
+    color: var(--color-cal);
+  }
+
+  &:disabled {
+    border-color: var(--color-risco);
+    color: var(--color-cinza);
+  }
+}
+
+@utility campo {
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--color-tinta);
+  background: var(--color-cal);
+
+  &:focus-visible {
+    outline: 3px solid var(--color-limao);
+    outline-offset: 0;
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--color-erro);
+  }
+}
+
+@utility link {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+
+  &:hover {
+    text-decoration-color: var(--color-limao-fechado);
+    text-decoration-thickness: 3px;
+  }
+}
+
+/* Barrinha verde-limão antes dos títulos. */
+@utility marcador {
+  &::before {
+    content: "";
+    display: inline-block;
+    flex: none;
+    width: 0.25rem;
+    height: 1em;
+    background: var(--color-limao);
+  }
+}
+
+/* A borda de cima faz uma curva suave, de um lado ao outro. */
+@utility curva {
+  clip-path: ellipse(190% 100% at 50% 100%);
+}
+
+/* A mesma curva para uma tira baixa. */
+@utility curva-rasa {
+  clip-path: ellipse(100% 8rem at 50% 8rem);
+}
+
+@utility sem-barra {
+  scrollbar-width: none;
+}
+
+/* Texto só com o contorno, para o fundo das seções escuras. */
+@utility contorno {
+  color: transparent;
+  -webkit-text-stroke: 2px rgb(255 255 255 / 0.09);
+}
+
+/* ---- desenho da luva (cores em --c1 e --c2) ---- */
+
+.luva-base {
+  fill: var(--c1);
+}
+
+.luva-detalhe {
+  fill: var(--c2);
+}
+
+.luva-linha {
+  stroke: var(--c2);
+}
+
+/* Espaço para a barra de compra não cobrir o fim do rodapé. */
+body:has([data-barra]) footer {
+  padding-bottom: 6.5rem;
+}
+
+/* ---- movimento ---- */
+
+.letreiro {
+  animation: letreiro 30s linear infinite;
+}
+
+.letreiro:hover {
+  animation-play-state: paused;
+}
+
+@keyframes letreiro {
+  to {
+    translate: -50% 0;
+  }
+}
+
+.gaveta-direita[open] {
+  animation: entra-direita 220ms ease-out;
+}
+
+.gaveta-esquerda[open] {
+  animation: entra-esquerda 220ms ease-out;
+}
+
+@keyframes entra-direita {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes entra-esquerda {
+  from {
+    translate: -100% 0;
+  }
+}
