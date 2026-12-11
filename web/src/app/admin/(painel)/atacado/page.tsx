@@ -13,7 +13,7 @@ export default function PaginaAtacado() {
         </p>
         <AbrirAtacado />
         <p className="text-cinza">
-          O site da N1 abre numa janela por cima do painel. Para voltar, é só fechar a janela.
+          O site da N1 abre em outra janela. Para voltar ao painel, é só fechar a janela.
         </p>
       </div>
     </div>
