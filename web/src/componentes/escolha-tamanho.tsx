@@ -27,7 +27,7 @@ export function EscolhaTamanho({ tamanhos, escolhido, aoEscolher, erro }: Props)
               onChange={() => aoEscolher(t.id)}
               className="peer sr-only"
             />
-            <span className="grid h-12 place-items-center border-2 border-tinta bg-tinta text-cal tabular-nums transition-colors peer-checked:bg-limao peer-checked:font-bold peer-checked:text-tinta peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tinta peer-disabled:border-risco peer-disabled:bg-transparent peer-disabled:text-cinza peer-disabled:line-through peer-enabled:hover:bg-fio peer-checked:hover:bg-limao">
+            <span className="grid h-12 place-items-center border-2 border-tinta bg-tinta text-cal tabular-nums transition-colors peer-checked:bg-limao peer-checked:font-bold peer-checked:text-tinta peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-tinta peer-disabled:border-risco peer-disabled:bg-transparent peer-disabled:text-cinza peer-disabled:line-through peer-enabled:peer-not-checked:hover:bg-fio">
               {t.tamanho}
             </span>
             {t.estoque === 0 && <span className="sr-only"> esgotado</span>}
