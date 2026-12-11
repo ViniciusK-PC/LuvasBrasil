@@ -18,15 +18,11 @@ const nextConfig: NextConfig = {
     ];
   },
   images: {
-    // Poucos tamanhos: a Vercel limita quantas fotos redimensiona por mês.
+    // As imagens já vêm prontas: o redimensionador da Vercel não funciona com a API no mesmo projeto.
+    loader: "custom",
+    loaderFile: "./src/lib/tamanho-da-foto.ts",
     imageSizes: [256],
     deviceSizes: [640, 1080, 1920],
-    minimumCacheTTL: 2678400,
-    localPatterns: [
-      { pathname: "/vitrine/**", search: "" },
-      { pathname: "/banners/**", search: "" },
-      { pathname: "/n1/**", search: "" },
-    ],
   },
   experimental: {
     // Envio de fotos no painel: elas já saem reduzidas do navegador (veja src/lib/fotos.ts).

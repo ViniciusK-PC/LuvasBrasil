@@ -1,8 +1,8 @@
 "use client";
 
+import Image from "next/image";
 import { useState, useTransition, type ChangeEvent } from "react";
 import { definirCapa, enviarFotos, removerFoto } from "@/app/admin/acoes";
-import { FotoDoProduto } from "@/componentes/foto-do-produto";
 import { prepararFotos, TIPOS_DE_FOTO } from "@/lib/fotos";
 import type { Falha, ProdutoAdmin } from "@/lib/tipos";
 
@@ -33,7 +33,7 @@ export function Fotos({ produto }: { produto: ProdutoAdmin }) {
         {produto.imagens.map((foto, i) => (
           <li key={foto.id} className="flex w-36 flex-col gap-1">
             <div className="relative aspect-square overflow-hidden bg-cal">
-              <FotoDoProduto src={foto.url} alt={`Foto ${i + 1} de ${produto.nome}`} fill sizes="144px" className="object-contain" />
+              <Image src={foto.url} alt={`Foto ${i + 1} de ${produto.nome}`} fill sizes="144px" className="object-contain" />
             </div>
             <div className="flex justify-between text-sm">
               {i === 0 ? (

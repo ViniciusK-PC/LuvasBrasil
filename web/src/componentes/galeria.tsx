@@ -1,6 +1,6 @@
+import Image from "next/image";
 import type { Categoria } from "@/lib/tipos";
 import { SemFoto } from "./foto";
-import { FotoDoProduto } from "./foto-do-produto";
 import { Luva } from "./luva";
 
 type Props = { imagens: string[]; nome: string; categoria: Categoria; cor1: string; cor2: string; selo: string | null };
@@ -10,7 +10,7 @@ export function Galeria({ imagens, nome, categoria, cor1, cor2, selo }: Props) {
   const quadros =
     imagens.length > 0
       ? imagens.map((src, i) => (
-          <FotoDoProduto
+          <Image
             key={src}
             src={src}
             alt={imagens.length > 1 ? `${nome}, foto ${i + 1}` : nome}
