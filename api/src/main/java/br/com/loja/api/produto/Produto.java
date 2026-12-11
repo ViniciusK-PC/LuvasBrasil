@@ -33,6 +33,10 @@ public class Produto {
 	private String descricao;
 
 	@Enumerated(EnumType.STRING)
+	private Tipo tipo;
+
+	/** Vem do tipo. Fica guardada para a loja filtrar por ela. */
+	@Enumerated(EnumType.STRING)
 	private Categoria categoria;
 
 	/** Só as luvas têm linha e corte. */
@@ -80,7 +84,8 @@ public class Produto {
 		marca = dados.marca().strip();
 		modelo = dados.modelo() == null || dados.modelo().isBlank() ? null : dados.modelo().strip();
 		descricao = dados.descricao() == null ? "" : dados.descricao().strip();
-		categoria = dados.categoria();
+		tipo = dados.tipo();
+		categoria = tipo.categoria();
 		boolean luva = categoria == Categoria.LUVAS;
 		linha = luva ? dados.linha() : null;
 		corte = luva ? dados.corte() : null;
@@ -155,6 +160,10 @@ public class Produto {
 
 	public String getDescricao() {
 		return descricao;
+	}
+
+	public Tipo getTipo() {
+		return tipo;
 	}
 
 	public Categoria getCategoria() {

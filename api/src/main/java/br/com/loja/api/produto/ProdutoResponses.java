@@ -61,14 +61,14 @@ final class ProdutoResponses {
 	record Foto(Long id, String url) {
 	}
 
-	record Admin(Long id, String nome, String slug, String marca, String modelo, String descricao, Categoria categoria,
-			Linha linha, Corte corte, String palma, boolean protecaoDedos, int precoCentavos, Integer precoPromocionalCentavos,
+	record Admin(Long id, String nome, String slug, String marca, String modelo, String descricao, Tipo tipo,
+			Categoria categoria, Linha linha, Corte corte, String palma, boolean protecaoDedos, int precoCentavos, Integer precoPromocionalCentavos,
 			String corPrimaria, String corSecundaria, boolean destaque, boolean ativo, List<Foto> imagens,
 			List<Tamanho> tamanhos) {
 
 		static Admin de(Produto p) {
 			return new Admin(p.getId(), p.getNome(), p.getSlug(), p.getMarca(), p.getModelo(), p.getDescricao(),
-					p.getCategoria(), p.getLinha(), p.getCorte(), p.getPalma(), p.isProtecaoDedos(),
+					p.getTipo(), p.getCategoria(), p.getLinha(), p.getCorte(), p.getPalma(), p.isProtecaoDedos(),
 					p.getPrecoCentavos(), p.getPrecoPromocionalCentavos(), p.getCorPrimaria(), p.getCorSecundaria(), p.isDestaque(),
 					p.isAtivo(), p.getImagens().stream().map(i -> new Foto(i.getId(), i.getUrl())).toList(),
 					p.variacoesOrdenadas().stream().map(Tamanho::de).toList());
@@ -76,6 +76,10 @@ final class ProdutoResponses {
 	}
 
 	record Modelo(Categoria categoria, String modelo) {
+	}
+
+	/** Quantos produtos existem de um tipo, contando os ocultos. */
+	record TotalDoTipo(Tipo tipo, long total) {
 	}
 
 	record Filtros(List<String> marcas, List<String> tamanhos, List<Cor> cores) {

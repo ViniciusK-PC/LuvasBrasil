@@ -3,12 +3,12 @@ package br.com.loja.api.demo;
 import java.util.List;
 
 import br.com.loja.api.config.LojaProperties;
-import br.com.loja.api.produto.Categoria;
 import br.com.loja.api.produto.Corte;
 import br.com.loja.api.produto.Linha;
 import br.com.loja.api.produto.ProdutoRepository;
 import br.com.loja.api.produto.ProdutoRequest;
 import br.com.loja.api.produto.ProdutoService;
+import br.com.loja.api.produto.Tipo;
 import br.com.loja.api.produto.VariacaoRequest;
 
 import org.springframework.boot.ApplicationArguments;
@@ -58,7 +58,7 @@ class DadosDemo implements ApplicationRunner {
 
 	private void criar(String nome, String modelo, String marca, Linha linha, Corte corte, int preco, Integer promocao,
 			String cor1, String cor2, boolean destaque, boolean protecao, List<VariacaoRequest> tamanhos) {
-		service.criar(new ProdutoRequest(nome, marca, modelo, AVISO, Categoria.LUVAS, linha, corte, "", protecao, preco, promocao, cor1,
+		service.criar(new ProdutoRequest(nome, marca, modelo, AVISO, Tipo.LUVA, linha, corte, "", protecao, preco, promocao, cor1,
 				cor2, destaque, true, tamanhos));
 	}
 

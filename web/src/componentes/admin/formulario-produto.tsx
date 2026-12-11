@@ -5,8 +5,8 @@ import { useState, useTransition, type FormEvent } from "react";
 import { criarProduto, editarProduto, type DadosProduto } from "@/app/admin/acoes";
 import { dinheiroParaCampo, lerDinheiro } from "@/lib/formato";
 import { prepararFotos, TIPOS_DE_FOTO } from "@/lib/fotos";
-import { CATEGORIAS, CORTES, LINHAS } from "@/lib/rotulos";
-import type { Categoria, Corte, Falha, Linha, ProdutoAdmin } from "@/lib/tipos";
+import { CATEGORIAS, CORTES, LINHAS, TIPOS, tiposDe } from "@/lib/rotulos";
+import type { Categoria, Corte, Falha, Linha, ProdutoAdmin, Tipo } from "@/lib/tipos";
 import { Campo, CampoEscolha, CampoTexto } from "../campo";
 import { Luva } from "../luva";
 
@@ -14,11 +14,11 @@ type LinhaTamanho = { chave: number; tamanho: string; estoque: string };
 
 const TAMANHOS_INICIAIS = ["7", "8", "9", "10"];
 
-export function FormularioProduto({ produto }: { produto?: ProdutoAdmin }) {
+export function FormularioProduto({ produto, tipoInicial = "LUVA" }: { produto?: ProdutoAdmin; tipoInicial?: Tipo }) {
   const [falha, setFalha] = useState<Falha | null>(null);
   const [salvando, iniciar] = useTransition();
-  const [categoria, setCategoria] = useState<Categoria>(produto?.categoria ?? "LUVAS");
-  const luva = categoria === "LUVAS";
+  const [tipo, setTipo] = useState<Tipo>(produto?.tipo ?? tipoInicial);
+  const luva = tipo === "LUVA";
   const [cor1, setCor1] = useState(produto?.corPrimaria ?? "#ffe14a");
   const [cor2, setCor2] = useState(produto?.corSecundaria ?? "#17181c");
   const [tamanhos, setTamanhos] = useState<LinhaTamanho[]>(() =>
@@ -54,7 +54,7 @@ export function FormularioProduto({ produto }: { produto?: ProdutoAdmin }) {
       marca: texto("marca"),
       modelo: texto("modelo") || null,
       descricao: texto("descricao"),
-      categoria,
+      tipo,
       linha: (texto("linha") || null) as Linha | null,
       corte: (texto("corte") || null) as Corte | null,
       palma: texto("palma"),
@@ -95,12 +95,20 @@ export function FormularioProduto({ produto }: { produto?: ProdutoAdmin }) {
         />
         <CampoEscolha
           rotulo="Categoria"
-          nome="categoria"
-          value={categoria}
-          onChange={(e) => setCategoria(e.target.value as Categoria)}
-          erro={erros.categoria}
+          nome="tipo"
+          value={tipo}
+          onChange={(e) => setTipo(e.target.value as Tipo)}
+          erro={erros.tipo}
         >
-          <Opcoes de={CATEGORIAS} />
+          {(Object.keys(CATEGORIAS) as Categoria[]).map((categoria) => (
+            <optgroup key={categoria} label={CATEGORIAS[categoria]}>
+              {tiposDe(categoria).map((opcao) => (
+                <option key={opcao} value={opcao}>
+                  {TIPOS[opcao].nome}
+                </option>
+              ))}
+            </optgroup>
+          ))}
         </CampoEscolha>
         {luva && (
           <>
@@ -207,7 +215,7 @@ export function FormularioProduto({ produto }: { produto?: ProdutoAdmin }) {
         <button className="botao" disabled={salvando}>
           {salvando ? "Salvando…" : produto ? "Salvar alterações" : "Cadastrar produto"}
         </button>
-        <Link href="/admin" className="botao-linha">
+        <Link href={`/admin?tipo=${produto?.tipo ?? tipoInicial}`} className="botao-linha">
           Cancelar
         </Link>
         {falha && (

@@ -4,10 +4,12 @@ import java.util.List;
 
 import br.com.loja.api.produto.ProdutoResponses.Admin;
 import br.com.loja.api.produto.ProdutoResponses.Pagina;
+import br.com.loja.api.produto.ProdutoResponses.TotalDoTipo;
 import jakarta.validation.Valid;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -36,9 +38,19 @@ class ProdutoAdminController {
 	}
 
 	@GetMapping
-	Pagina<Admin> listar(@RequestParam(required = false) String busca, @RequestParam(defaultValue = "1") int pagina) {
+	Pagina<Admin> listar(@RequestParam(required = false) String busca, @RequestParam(required = false) Tipo tipo,
+			@RequestParam(defaultValue = "1") int pagina) {
 		PageRequest pageable = PageRequest.of(Math.max(pagina, 1) - 1, 20, Sort.by("id").descending());
-		return Pagina.de(produtos.findAll(Busca.comoFiltro(busca), pageable).map(Admin::de));
+		Specification<Produto> filtro = Busca.comoFiltro(busca);
+		if (tipo != null) {
+			filtro = filtro.and((p, consulta, cb) -> cb.equal(p.get("tipo"), tipo));
+		}
+		return Pagina.de(produtos.findAll(filtro, pageable).map(Admin::de));
+	}
+
+	@GetMapping("/tipos")
+	List<TotalDoTipo> tipos() {
+		return produtos.totaisPorTipo();
 	}
 
 	@GetMapping("/{id}")

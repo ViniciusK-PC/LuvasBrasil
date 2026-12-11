@@ -2,15 +2,16 @@
 
 import { useRef, useState, useTransition } from "react";
 import { removerProduto } from "@/app/admin/acoes";
+import type { Tipo } from "@/lib/tipos";
 
-export function RemoverProduto({ id, nome }: { id: number; nome: string }) {
+export function RemoverProduto({ id, nome, tipo }: { id: number; nome: string; tipo: Tipo }) {
   const dialogo = useRef<HTMLDialogElement>(null);
   const [erro, setErro] = useState<string | null>(null);
   const [removendo, iniciar] = useTransition();
 
   function confirmar() {
     iniciar(async () => {
-      const falha = await removerProduto(id);
+      const falha = await removerProduto(id, tipo);
       setErro(falha?.mensagem ?? null);
       if (!falha) dialogo.current?.close();
     });

@@ -15,7 +15,7 @@ public record ProdutoRequest(
 		@NotBlank(message = "Informe a marca") @Size(max = 60, message = "Use até 60 caracteres") String marca,
 		@Size(max = 60, message = "Use até 60 caracteres") String modelo,
 		@Size(max = 4000, message = "Use até 4000 caracteres") String descricao,
-		@NotNull(message = "Escolha a categoria") Categoria categoria,
+		@NotNull(message = "Escolha a categoria") Tipo tipo,
 		Linha linha,
 		Corte corte,
 		@Size(max = 120, message = "Use até 120 caracteres") String palma,

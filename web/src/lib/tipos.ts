@@ -1,4 +1,17 @@
 export type Categoria = "LUVAS" | "ROUPAS" | "ACESSORIOS";
+/** O que o produto é, para separar no painel. */
+export type Tipo =
+  | "LUVA"
+  | "CAMISA"
+  | "CAMISETA"
+  | "CALCA"
+  | "SHORT"
+  | "CASACO"
+  | "OUTRA_ROUPA"
+  | "BOLA"
+  | "BOLSA"
+  | "MEIA"
+  | "OUTRO_ACESSORIO";
 export type Linha = "PROFISSIONAL" | "INICIANTE" | "INFANTIL";
 export type Corte = "ROLL" | "FLAT" | "NEGATIVO" | "HIBRIDO";
 export type Cor =
@@ -56,6 +69,7 @@ export type OpcaoDeCor = {
 
 export type ProdutoAdmin = ProdutoBase & {
   id: number;
+  tipo: Tipo;
   descricao: string;
   palma: string;
   protecaoDedos: boolean;

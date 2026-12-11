@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { redirect, unstable_rethrow as relancar } from "next/navigation";
 import { api, comoFalha } from "@/lib/api";
 import { apiAdmin, COOKIE_SESSAO } from "@/lib/sessao";
-import type { Falha, ProdutoAdmin, StatusPedido } from "@/lib/tipos";
+import type { Falha, ProdutoAdmin, StatusPedido, Tipo } from "@/lib/tipos";
 
 /** Roda a ação e devolve a falha para a tela. Os redirecionamentos do Next passam direto. */
 async function tentar(acao: () => Promise<void>): Promise<Falha | null> {
@@ -40,7 +40,7 @@ export async function sair() {
   redirect("/admin/entrar");
 }
 
-export type DadosProduto = Omit<ProdutoAdmin, "id" | "slug" | "imagens" | "tamanhos"> & {
+export type DadosProduto = Omit<ProdutoAdmin, "id" | "slug" | "categoria" | "imagens" | "tamanhos"> & {
   variacoes: { tamanho: string; estoque: number }[];
 };
 
@@ -56,21 +56,21 @@ export async function criarProduto(dados: DadosProduto, fotos: FormData): Promis
         redirect(`/admin/produtos/${id}?aviso=fotos`);
       }
     }
-    redirect("/admin?aviso=criado");
+    redirect(`/admin?tipo=${dados.tipo}&aviso=criado`);
   });
 }
 
 export async function editarProduto(id: number, dados: DadosProduto): Promise<Falha | null> {
   return tentar(async () => {
     await apiAdmin(`/api/admin/produtos/${id}`, { metodo: "PUT", corpo: dados });
-    redirect("/admin?aviso=salvo");
+    redirect(`/admin?tipo=${dados.tipo}&aviso=salvo`);
   });
 }
 
-export async function removerProduto(id: number): Promise<Falha | null> {
+export async function removerProduto(id: number, tipo: Tipo): Promise<Falha | null> {
   return tentar(async () => {
     await apiAdmin(`/api/admin/produtos/${id}`, { metodo: "DELETE" });
-    redirect("/admin?aviso=removido");
+    redirect(`/admin?tipo=${tipo}&aviso=removido`);
   });
 }
 

@@ -223,8 +223,8 @@ class LojaTest {
 		mvc.perform(get("/api/produtos?categoria=ACESSORIOS")).andExpect(jsonPath("$.total").value(0));
 		mvc.perform(get("/api/filtros?categoria=ROUPAS")).andExpect(jsonPath("$.cores").value(contains("AZUL")))
 				.andExpect(jsonPath("$.tamanhos").value(contains("8", "10", "P", "M")));
-		criar(roupa("Sem categoria", "X", "#1668e0").replace("\"ROUPAS\"", "null"))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erros.categoria").exists());
+		criar(roupa("Sem categoria", "X", "#1668e0").replace("\"CALCA\"", "null"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.erros.tipo").exists());
 	}
 
 	@Test
@@ -254,6 +254,24 @@ class LojaTest {
 		// Uma por modelo, e nunca a esgotada; quem não tem modelo aparece sempre.
 		mvc.perform(get("/api/produtos?umPorModelo=true"))
 				.andExpect(jsonPath("$.itens[*].slug").value(contains("luva-b", "luva-a", "calca-azul")));
+	}
+
+	@Test
+	void painelSeparaPorTipo() throws Exception {
+		criar(produto("Luva", true));
+		criar(produto("Luva oculta", false));
+		criar(roupa("Calça Azul", "Calça", "#1668e0"));
+		criar(roupa("Bola Azul", "Bola", "#1668e0").replace("\"CALCA\"", "\"BOLA\""));
+
+		mvc.perform(admin(get("/api/admin/produtos?tipo=LUVA"))).andExpect(jsonPath("$.total").value(2));
+		mvc.perform(admin(get("/api/admin/produtos?tipo=BOLA"))).andExpect(jsonPath("$.total").value(1))
+				.andExpect(jsonPath("$.itens[0].nome").value("Bola Azul"))
+				.andExpect(jsonPath("$.itens[0].categoria").value("ACESSORIOS"));
+		mvc.perform(admin(get("/api/admin/produtos?busca=azul"))).andExpect(jsonPath("$.total").value(2));
+		mvc.perform(admin(get("/api/admin/produtos?busca=azul&tipo=BOLA"))).andExpect(jsonPath("$.total").value(1));
+		mvc.perform(admin(get("/api/admin/produtos/tipos"))).andExpect(jsonPath("$.length()").value(3))
+				.andExpect(jsonPath("$[?(@.tipo == 'LUVA')].total").value(2));
+		mvc.perform(get("/api/admin/produtos/tipos")).andExpect(status().isUnauthorized());
 	}
 
 	// ---- fotos ----
@@ -401,7 +419,7 @@ class LojaTest {
 
 	private static String produto(String nome, boolean ativo) {
 		return """
-				{"nome":"%s","marca":"Teste","descricao":"","categoria":"LUVAS","linha":"INICIANTE","corte":"ROLL","palma":"","protecaoDedos":false,
+				{"nome":"%s","marca":"Teste","descricao":"","tipo":"LUVA","linha":"INICIANTE","corte":"ROLL","palma":"","protecaoDedos":false,
 				 "precoCentavos":15000,"precoPromocionalCentavos":null,"corPrimaria":"#ffffff","corSecundaria":"#000000",
 				 "destaque":false,"ativo":%s,"variacoes":[{"tamanho":"8","estoque":5},{"tamanho":"9","estoque":2}]}
 				""".formatted(nome, ativo);
@@ -409,7 +427,7 @@ class LojaTest {
 
 	private static String roupa(String nome, String modelo, String cor) {
 		return """
-				{"nome":"%s","marca":"Teste","modelo":"%s","descricao":"","categoria":"ROUPAS","linha":"INFANTIL",
+				{"nome":"%s","marca":"Teste","modelo":"%s","descricao":"","tipo":"CALCA","linha":"INFANTIL",
 				 "palma":"","protecaoDedos":false,"precoCentavos":9990,"precoPromocionalCentavos":null,
 				 "corPrimaria":"%s","corSecundaria":"#000000","destaque":false,"ativo":true,
 				 "variacoes":[{"tamanho":"GG","estoque":0},{"tamanho":"M","estoque":1},{"tamanho":"P","estoque":1},

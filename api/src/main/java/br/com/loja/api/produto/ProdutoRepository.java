@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import br.com.loja.api.produto.ProdutoResponses.Modelo;
+import br.com.loja.api.produto.ProdutoResponses.TotalDoTipo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -25,6 +26,9 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long>, JpaSpec
 			group by p.categoria, p.modelo order by max(p.id) desc
 			""")
 	List<Modelo> modelosAtivos();
+
+	@Query("select new br.com.loja.api.produto.ProdutoResponses$TotalDoTipo(p.tipo, count(p)) from Produto p group by p.tipo")
+	List<TotalDoTipo> totaisPorTipo();
 
 	/** Códigos como #ffe14a, um por cor principal em uso na loja. */
 	@Query("""

@@ -59,12 +59,13 @@ cd api
 - **Banners e faixas da página inicial:** `web/src/lib/vitrine.ts`. As luvas sem fundo ficam em `web/public/vitrine`; um banner
   pronto vai em `web/public/banners`
 - **Menu e filtros:** montam sozinhos a partir da categoria e do modelo de cada produto
+- **Tipos de produto do painel** (luvas, camisas, bolas...): `Tipo.java`, na API, e `TIPOS` em `web/src/lib/rotulos.ts`
 - **Tabela de medidas da página do produto:** `web/src/lib/medidas.ts`. É genérica; confira com a do fornecedor
 - **Cores e fontes:** `web/src/app/globals.css`
 - **Senha do painel:** `ADMIN_SENHA`. No site, na Vercel (depois ponha no ar de novo); neste computador, em `api/.env`
 - **Ordem do catálogo:** o produto cadastrado por último aparece primeiro
 - **Produtos de exemplo:** desligados. Com `DADOS_DEMO=true` em `api/.env`, entram quando o catálogo está vazio
-- **Estrutura do banco:** `api/src/main/resources/db/migration`. Não edite um arquivo que já rodou; crie o próximo (`V2__...sql`)
+- **Estrutura do banco:** `api/src/main/resources/db/migration`. Não edite um arquivo que já rodou; crie o próximo (`V3__...sql`)
 
 ## Onde ficam os dados
 

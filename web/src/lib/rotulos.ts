@@ -1,10 +1,33 @@
-import type { Categoria, Cor, Corte, Linha, StatusPedido } from "./tipos";
+import type { Categoria, Cor, Corte, Linha, StatusPedido, Tipo } from "./tipos";
 
 export const CATEGORIAS: Record<Categoria, string> = {
   LUVAS: "Luvas",
   ROUPAS: "Roupas",
   ACESSORIOS: "Acessórios",
 };
+
+/** Os tipos de produto do painel, na ordem em que aparecem, e a categoria da loja onde cada um entra. */
+export const TIPOS: Record<Tipo, { nome: string; categoria: Categoria }> = {
+  LUVA: { nome: "Luvas", categoria: "LUVAS" },
+  CAMISA: { nome: "Camisas", categoria: "ROUPAS" },
+  CAMISETA: { nome: "Camisetas", categoria: "ROUPAS" },
+  CALCA: { nome: "Calças", categoria: "ROUPAS" },
+  SHORT: { nome: "Shorts", categoria: "ROUPAS" },
+  CASACO: { nome: "Casacos e corta-ventos", categoria: "ROUPAS" },
+  OUTRA_ROUPA: { nome: "Outras roupas", categoria: "ROUPAS" },
+  BOLA: { nome: "Bolas", categoria: "ACESSORIOS" },
+  BOLSA: { nome: "Bolsas e malas", categoria: "ACESSORIOS" },
+  MEIA: { nome: "Meias e meiões", categoria: "ACESSORIOS" },
+  OUTRO_ACESSORIO: { nome: "Outros acessórios", categoria: "ACESSORIOS" },
+};
+
+export function tiposDe(categoria: Categoria) {
+  return (Object.keys(TIPOS) as Tipo[]).filter((tipo) => TIPOS[tipo].categoria === categoria);
+}
+
+export function ehTipo(valor: unknown): valor is Tipo {
+  return typeof valor === "string" && Object.hasOwn(TIPOS, valor);
+}
 
 export const LINHAS: Record<Linha, string> = {
   PROFISSIONAL: "Profissional",
