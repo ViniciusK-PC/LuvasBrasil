@@ -17,6 +17,9 @@ export default function LayoutPainel({ children }: LayoutProps<"/admin">) {
             <Link href="/admin/pedidos" className="inline-flex min-h-11 items-center hover:underline">
               Pedidos
             </Link>
+            <Link href="/admin/atacado" className="inline-flex min-h-11 items-center hover:underline">
+              Atacado N1
+            </Link>
           </nav>
           <div className="ml-auto flex items-center gap-6">
             <Link href="/" className="inline-flex min-h-11 items-center hover:underline">
