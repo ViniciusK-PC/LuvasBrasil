@@ -1,4 +1,3 @@
-# A Vercel recebe também web/public/uploads (as fotos dos produtos), que não vai para o GitHub.
 .claude
 .env*
 logo

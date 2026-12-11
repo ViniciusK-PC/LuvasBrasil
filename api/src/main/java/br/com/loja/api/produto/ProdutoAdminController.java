@@ -64,8 +64,9 @@ class ProdutoAdminController {
 	}
 
 	@PostMapping("/{id}/imagens")
-	Admin adicionarFotos(@PathVariable Long id, @RequestParam List<MultipartFile> arquivos) {
-		return Admin.de(service.adicionarFotos(id, arquivos));
+	Admin adicionarFotos(@PathVariable Long id, @RequestParam List<MultipartFile> arquivos,
+			@RequestParam List<MultipartFile> miniaturas) {
+		return Admin.de(service.adicionarFotos(id, arquivos, miniaturas));
 	}
 
 	@DeleteMapping("/{id}/imagens/{imagemId}")

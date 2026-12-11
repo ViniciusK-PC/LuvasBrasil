@@ -35,11 +35,11 @@ A loja e a API ficam na Vercel, num projeto só (veja `vercel.json`). Na pasta p
 vercel deploy --prod
 ```
 
-Os segredos (banco, senha do painel) ficam na Vercel, em Settings > Environment Variables, com os mesmos nomes de `api/.env.example`.
+Os segredos (banco, senha do painel, chave das fotos) ficam na Vercel, em Settings > Environment Variables, com os mesmos nomes de `api/.env.example`.
 
-Por enquanto só dá para pôr no ar por aqui, e não pelo GitHub, porque as fotos dos produtos não estão no GitHub: elas ficam em
-`web/public/uploads`, feitas a partir das originais com `node scripts/fotos.mjs` (dentro de `web`). Pelo mesmo motivo, o envio de fotos
-pelo painel está desligado no site. Os dois se resolvem quando as fotos forem para o Cloudflare.
+As fotos dos produtos ficam na Cloudflare, num espaço do R2 chamado `luvas-brasil-fotos`: a foto normal na raiz e a pequena dentro de
+`p/`, com o mesmo nome. O endereço público está em `web/next.config.ts`. É um endereço provisório da Cloudflare, com limite de acessos;
+quando a loja tiver domínio próprio, ligue-o ao espaço (Settings > Custom Domains) e troque lá.
 
 ## Testar
 
@@ -70,4 +70,5 @@ cd api
 
 O banco fica no Neon. **A loja deste computador usa o mesmo banco do site:** o que você muda aqui, muda lá.
 
-As fotos originais ficam em `api/data/uploads`, e essa pasta precisa de backup. O `loja.db`, ao lado, é o banco antigo.
+As fotos ficam na Cloudflare, e apagar uma foto no painel apaga de lá. Em `api/data` há uma cópia das primeiras 1.549: as originais, em
+`uploads`, e as reduzidas, em `fotos`. O `loja.db` é o banco antigo.

@@ -3,9 +3,8 @@
 import { useState, useTransition, type ChangeEvent } from "react";
 import { definirCapa, enviarFotos, removerFoto } from "@/app/admin/acoes";
 import { FotoDoProduto } from "@/componentes/foto-do-produto";
+import { prepararFotos, TIPOS_DE_FOTO } from "@/lib/fotos";
 import type { Falha, ProdutoAdmin } from "@/lib/tipos";
-
-export const TIPOS_DE_FOTO = "image/jpeg,image/png,image/webp";
 
 export function Fotos({ produto }: { produto: ProdutoAdmin }) {
   const [erro, setErro] = useState<string | null>(null);
@@ -16,10 +15,13 @@ export function Fotos({ produto }: { produto: ProdutoAdmin }) {
   }
 
   function enviar(evento: ChangeEvent<HTMLInputElement>) {
-    const fotos = new FormData();
-    for (const arquivo of evento.target.files ?? []) fotos.append("arquivos", arquivo);
+    const fotos = [...(evento.target.files ?? [])];
     evento.target.value = "";
-    if (fotos.has("arquivos")) rodar(() => enviarFotos(produto.id, fotos));
+    if (fotos.length === 0) return;
+    rodar(async () => {
+      const envio = await prepararFotos(fotos);
+      return envio instanceof FormData ? enviarFotos(produto.id, envio) : envio;
+    });
   }
 
   return (
@@ -57,7 +59,7 @@ export function Fotos({ produto }: { produto: ProdutoAdmin }) {
         )}
       </ul>
       <p className="text-sm text-cinza">
-        JPG, PNG ou WebP, até 5 MB cada. A primeira foto é a capa. Sem foto, a loja mostra um desenho.
+        JPG, PNG ou WebP. A primeira foto é a capa. Sem foto, a loja mostra um desenho.
       </p>
       {erro && (
         <p role="alert" className="font-semibold text-erro">

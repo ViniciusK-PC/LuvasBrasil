@@ -7,17 +7,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.net.InetSocketAddress;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import javax.sql.DataSource;
 
 import com.jayway.jsonpath.JsonPath;
+import com.sun.net.httpserver.HttpServer;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -30,6 +31,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
@@ -39,6 +42,7 @@ import org.springframework.test.web.servlet.ResultActions;
 class LojaTest {
 
 	private static final byte[] PNG = { (byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0, 0 };
+	private static final byte[] PNG_PEQUENO = { (byte) 0x89, 'P', 'N', 'G', 13, 10, 26, 10, 0 };
 
 	@TestConfiguration
 	static class Banco {
@@ -54,6 +58,32 @@ class LojaTest {
 		}
 	}
 
+	/** Faz o papel da Cloudflare: guarda na memória o que a API envia. */
+	private static final Map<String, Arquivo> r2 = new ConcurrentHashMap<>();
+
+	private record Arquivo(byte[] bytes, String tipo, String cache) {
+	}
+
+	@DynamicPropertySource
+	static void ligarR2(DynamicPropertyRegistry propriedades) throws IOException {
+		HttpServer servidor = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+		servidor.createContext("/", pedido -> {
+			String caminho = pedido.getRequestURI().getPath();
+			byte[] bytes = pedido.getRequestBody().readAllBytes();
+			if (pedido.getRequestMethod().equals("PUT")) {
+				var cabecalhos = pedido.getRequestHeaders();
+				r2.put(caminho, new Arquivo(bytes, cabecalhos.getFirst("Content-Type"), cabecalhos.getFirst("Cache-Control")));
+				pedido.sendResponseHeaders(200, -1);
+			} else {
+				r2.remove(caminho);
+				pedido.sendResponseHeaders(204, -1);
+			}
+			pedido.close();
+		});
+		servidor.start();
+		propriedades.add("loja.r2.endereco", () -> "http://localhost:" + servidor.getAddress().getPort());
+	}
+
 	@Autowired
 	MockMvc mvc;
 
@@ -64,6 +94,7 @@ class LojaTest {
 
 	@BeforeEach
 	void preparar() throws Exception {
+		r2.clear();
 		banco.update("delete from pedido");
 		banco.update("delete from produto");
 		token = JsonPath.read(corpo(login("admin@teste.local", "senha-de-teste").andExpect(status().isOk())), "$.token");
@@ -231,30 +262,36 @@ class LojaTest {
 	void enviaTrocaCapaERemoveFoto() throws Exception {
 		int id = JsonPath.read(corpo(criar(produto("Com foto", true))), "$.id");
 		String com2 = corpo(mvc.perform(admin(multipart("/api/admin/produtos/" + id + "/imagens")
-				.file(new MockMultipartFile("arquivos", "a.png", "image/png", PNG))
-				.file(new MockMultipartFile("arquivos", "b.png", "image/png", PNG))))
+				.file(foto("arquivos", PNG)).file(foto("arquivos", PNG))
+				.file(foto("miniaturas", PNG_PEQUENO)).file(foto("miniaturas", PNG_PEQUENO))))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.imagens.length()").value(2)));
 		int segunda = JsonPath.read(com2, "$.imagens[1].id");
 		String url = JsonPath.read(com2, "$.imagens[1].url");
-		mvc.perform(get(url)).andExpect(status().isOk()).andExpect(content().contentType("image/png"));
+		String arquivo = url.substring("/uploads/".length());
+		assertThat(r2).hasSize(4);
+		assertThat(r2.get("/fotos-de-teste/" + arquivo).bytes()).isEqualTo(PNG);
+		assertThat(r2.get("/fotos-de-teste/p/" + arquivo).bytes()).isEqualTo(PNG_PEQUENO);
+		assertThat(r2.values()).allMatch(a -> a.tipo().equals("image/png") && a.cache().contains("immutable"));
 
 		mvc.perform(admin(put("/api/admin/produtos/" + id + "/imagens/" + segunda + "/capa"))).andExpect(status().isOk());
 		mvc.perform(get("/api/produtos")).andExpect(jsonPath("$.itens[0].imagem").value(url));
 
 		mvc.perform(admin(delete("/api/admin/produtos/" + id + "/imagens/" + segunda)))
 				.andExpect(jsonPath("$.imagens.length()").value(1));
-		mvc.perform(get(url)).andExpect(status().isNotFound());
+		assertThat(r2).hasSize(2).doesNotContainKeys("/fotos-de-teste/" + arquivo, "/fotos-de-teste/p/" + arquivo);
 	}
 
 	@Test
 	void recusaArquivoQueNaoEFoto() throws Exception {
 		int id = JsonPath.read(corpo(criar(produto("Sem foto", true))), "$.id");
-		long antes = arquivosSalvos();
 		mvc.perform(admin(multipart("/api/admin/produtos/" + id + "/imagens")
-				.file(new MockMultipartFile("arquivos", "boa.png", "image/png", PNG))
-				.file(new MockMultipartFile("arquivos", "foto.png", "image/png", "<script>".getBytes()))))
+				.file(foto("arquivos", PNG)).file(foto("arquivos", "<script>".getBytes()))
+				.file(foto("miniaturas", PNG)).file(foto("miniaturas", PNG))))
 				.andExpect(status().isBadRequest());
-		assertThat(arquivosSalvos()).isEqualTo(antes);
+		mvc.perform(admin(multipart("/api/admin/produtos/" + id + "/imagens")
+				.file(foto("arquivos", PNG)).file(foto("arquivos", PNG)).file(foto("miniaturas", PNG))))
+				.andExpect(status().isBadRequest());
+		assertThat(r2).isEmpty();
 		mvc.perform(get("/api/produtos/sem-foto")).andExpect(jsonPath("$.imagens.length()").value(0));
 	}
 
@@ -358,10 +395,8 @@ class LojaTest {
 		return banco.queryForObject("select estoque from variacao where id = ?", Integer.class, variacaoId);
 	}
 
-	private static long arquivosSalvos() throws Exception {
-		try (var arquivos = Files.list(Path.of("target/uploads-teste"))) {
-			return arquivos.count();
-		}
+	private static MockMultipartFile foto(String campo, byte[] bytes) {
+		return new MockMultipartFile(campo, "foto.png", "image/png", bytes);
 	}
 
 	private static String produto(String nome, boolean ativo) {

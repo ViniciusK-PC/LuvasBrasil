@@ -35,7 +35,7 @@ export default async function PaginaEditarProduto({ params, searchParams }: Page
       </div>
       {aviso === "fotos" && (
         <p role="alert" className=" bg-erro-fundo p-4 font-semibold text-erro">
-          O produto foi cadastrado, mas as fotos não foram aceitas. Use JPG, PNG ou WebP de até 5 MB e envie de novo aqui embaixo.
+          O produto foi cadastrado, mas as fotos não foram aceitas. Envie de novo aqui embaixo.
         </p>
       )}
       <Fotos produto={produto} />

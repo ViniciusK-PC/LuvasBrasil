@@ -35,7 +35,7 @@ class SecurityConfig {
 				.authorizeHttpRequests(a -> a
 						.requestMatchers("/api/admin/**").hasAuthority("SCOPE_admin")
 						.requestMatchers(HttpMethod.GET,
-								"/api/produtos", "/api/produtos/*", "/api/filtros", "/api/modelos", "/api/pedidos/*", "/uploads/*")
+								"/api/produtos", "/api/produtos/*", "/api/filtros", "/api/modelos", "/api/pedidos/*")
 						.permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/carrinho", "/api/pedidos").permitAll()
 						.requestMatchers("/error").permitAll()

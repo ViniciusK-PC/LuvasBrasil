@@ -51,15 +51,19 @@ public class ProdutoService {
 		aposConfirmar(() -> arquivos.forEach(imagens::apagar));
 	}
 
-	Produto adicionarFotos(Long id, List<MultipartFile> fotos) {
+	/** Cada foto vem com a sua miniatura, na mesma ordem. */
+	Produto adicionarFotos(Long id, List<MultipartFile> fotos, List<MultipartFile> miniaturas) {
+		if (fotos.size() != miniaturas.size()) {
+			throw ErroDeNegocio.campo("arquivos", "Não conseguimos ler as fotos. Tente de novo.");
+		}
 		Produto produto = buscar(id);
 		if (produto.getImagens().size() + fotos.size() > MAXIMO_DE_FOTOS) {
 			throw ErroDeNegocio.campo("arquivos", "Cada produto pode ter até " + MAXIMO_DE_FOTOS + " fotos.");
 		}
 		List<String> salvos = new ArrayList<>();
 		try {
-			for (MultipartFile foto : fotos) {
-				String arquivo = imagens.salvar(foto);
+			for (int i = 0; i < fotos.size(); i++) {
+				String arquivo = imagens.salvar(fotos.get(i), miniaturas.get(i));
 				salvos.add(arquivo);
 				produto.adicionarImagem(arquivo);
 			}

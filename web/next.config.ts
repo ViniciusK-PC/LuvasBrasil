@@ -1,19 +1,14 @@
 import type { NextConfig } from "next";
 
-const API_URL = process.env.API_URL ?? "http://localhost:8080";
+// Endereço público das fotos dos produtos, no R2 da Cloudflare.
+const FOTOS_URL = process.env.FOTOS_URL ?? "https://pub-1ab0e05735db4c56bb476b204ae4937d.r2.dev";
 
 const nextConfig: NextConfig = {
   // Sem o botão "N" do Next por cima da loja durante o desenvolvimento.
   devIndicators: false,
-  // As fotos dos produtos saem de public/uploads (veja scripts/fotos.mjs). As enviadas pelo painel, só da API:
-  // na Vercel isso ainda não funciona, porque falta o Cloudflare para guardá-las.
+  // As fotos vêm da Cloudflare, mas passam pelo endereço da loja: a Vercel guarda uma cópia e entrega mais rápido.
   async rewrites() {
-    if (process.env.VERCEL) return [];
-    return ["/uploads/:arquivo", "/uploads/p/:arquivo"].map((source) => ({ source, destination: `${API_URL}/uploads/:arquivo` }));
-  },
-  // O nome da foto nunca se repete, então o navegador pode guardá-la para sempre.
-  async headers() {
-    return [{ source: "/uploads/:caminho*", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }];
+    return [{ source: "/uploads/:caminho*", destination: `${FOTOS_URL}/:caminho*` }];
   },
   // As luvas ficavam em /luvas antes de a loja vender roupas e acessórios.
   async redirects() {
@@ -34,9 +29,8 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
-    // Envio de fotos no painel: até 12 fotos, a API limita o total a 30 MB.
-    serverActions: { bodySizeLimit: "32mb" },
-    proxyClientMaxBodySize: "32mb",
+    // Envio de fotos no painel: elas já saem reduzidas do navegador (veja src/lib/fotos.ts).
+    serverActions: { bodySizeLimit: "4.5mb" },
   },
   turbopack: {
     rules: {

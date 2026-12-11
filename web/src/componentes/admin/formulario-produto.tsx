@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useState, useTransition, type FormEvent } from "react";
 import { criarProduto, editarProduto, type DadosProduto } from "@/app/admin/acoes";
 import { dinheiroParaCampo, lerDinheiro } from "@/lib/formato";
+import { prepararFotos, TIPOS_DE_FOTO } from "@/lib/fotos";
 import { CATEGORIAS, CORTES, LINHAS } from "@/lib/rotulos";
 import type { Categoria, Corte, Falha, Linha, ProdutoAdmin } from "@/lib/tipos";
 import { Campo, CampoEscolha, CampoTexto } from "../campo";
 import { Luva } from "../luva";
-import { TIPOS_DE_FOTO } from "./fotos";
 
 type LinhaTamanho = { chave: number; tamanho: string; estoque: string };
 
@@ -67,13 +67,12 @@ export function FormularioProduto({ produto }: { produto?: ProdutoAdmin }) {
       ativo: f.has("ativo"),
       variacoes: tamanhos.map((t) => ({ tamanho: t.tamanho.trim(), estoque: Number(t.estoque) })),
     };
-    const fotos = new FormData();
-    for (const foto of f.getAll("fotos")) {
-      if (foto instanceof File && foto.size > 0) fotos.append("arquivos", foto);
-    }
+    const fotos = f.getAll("fotos").filter((foto): foto is File => foto instanceof File && foto.size > 0);
 
     iniciar(async () => {
-      setFalha(produto ? await editarProduto(produto.id, dados) : await criarProduto(dados, fotos));
+      if (produto) return setFalha(await editarProduto(produto.id, dados));
+      const envio = await prepararFotos(fotos);
+      setFalha(envio instanceof FormData ? await criarProduto(dados, envio) : envio);
     });
   }
 
@@ -192,7 +191,7 @@ export function FormularioProduto({ produto }: { produto?: ProdutoAdmin }) {
               type="file"
               accept={TIPOS_DE_FOTO}
               multiple
-              dica="JPG, PNG ou WebP, até 5 MB cada e 12 no total. A primeira é a capa."
+              dica="JPG, PNG ou WebP, até 12. A primeira é a capa."
             />
           </div>
         )}

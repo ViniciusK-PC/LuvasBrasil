@@ -9,7 +9,6 @@ RUN mvn -q package -DskipTests && java -Djarmode=tools -jar target/api-0.1.0.jar
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=montagem /api/app .
-ENV UPLOADS=/tmp/uploads ACEITA_FOTOS=false
 
 # Liga e desliga uma vez, sem banco, para guardar as classes já preparadas: depois a API acorda mais rápido.
 RUN BANCO_URL=jdbc:postgresql://localhost/nenhum BANCO_USUARIO=nenhum BANCO_SENHA=nenhuma \
